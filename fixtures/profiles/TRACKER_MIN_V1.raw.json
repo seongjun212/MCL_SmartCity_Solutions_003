@@ -1,0 +1,1 @@
+{"profile_id":"TRACKER_MIN_V1","raw":{"message_id":"trk-1","gnss_time":"2026-07-31T01:00:00Z","operator_id":"OP-A","aircraft_id":"TRK-01","operation_id":"OPN-TRK-01","mission_id":null,"zone_id":"ZONE-A","lat":35.1801,"lon":128.939,"altitude_m":75,"accuracy_m":4,"heartbeat":true}}

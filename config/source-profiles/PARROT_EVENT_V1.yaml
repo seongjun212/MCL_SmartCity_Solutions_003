@@ -1,0 +1,14 @@
+profile_id: PARROT_EVENT_V1
+version: "1.0"
+source_type: operator_api
+identity: {operator: operatorId, aircraft: aircraftId, operation: operationId, mission: missionId, zone: zoneId}
+transport: {protocol: WEBHOOK, events: [gps, speed, battery, state], mode: asynchronous}
+authentication: {scheme: HMAC, secret_ref: "<PARROT_WEBHOOK_SECRET_REF>"}
+field_mappings: [{raw_path: geo.lat, canonical_path: position.lat_deg, unit: deg}, {raw_path: geo.lng, canonical_path: position.lon_deg, unit: deg}, {raw_path: height_ft, canonical_path: position.altitude.value_m, unit: ft, transform: '*0.3048'}, {raw_path: speed_kmh, canonical_path: motion.ground_speed_mps, unit: km/h, transform: /3.6}]
+timestamp: {raw_path: seen_at, basis: UTC}
+altitude: {raw_path: height_ft, reference: AGL, unit: ft}
+state_dictionary: {flying: ACTIVE, ready: SCHEDULED}
+sentinel_values: [500.0, -1]
+retry: {backoff_seconds: [1,2,4,8], buffer_seconds: 60, checkpoint: counter}
+sharing_policy: {minimum_fields_only: true}
+fixtures: {raw: fixtures/profiles/PARROT_EVENT_V1.raw.json, golden: fixtures/profiles/PARROT_EVENT_V1.golden.json, errors: fixtures/profiles/PARROT_EVENT_V1.errors.json, tolerance_m: 0.01}

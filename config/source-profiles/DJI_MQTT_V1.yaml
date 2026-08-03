@@ -1,0 +1,14 @@
+profile_id: DJI_MQTT_V1
+version: "1.0"
+source_type: operator_api
+identity: {operator: operator, aircraft: aircraft, operation: operation, mission: mission, zone: zone}
+transport: {protocol: MQTT, topics: [osd, state], mode: periodic_osd_plus_state_change}
+authentication: {scheme: HMAC, secret_ref: "<DJI_MQTT_SECRET_REF>"}
+field_mappings: [{raw_path: latitude, canonical_path: position.lat_deg, unit: deg}, {raw_path: longitude, canonical_path: position.lon_deg, unit: deg}, {raw_path: altitude_msl_m, canonical_path: position.altitude.value_m, unit: m}, {raw_path: speed_mps, canonical_path: motion.ground_speed_mps, unit: m/s}]
+timestamp: {raw_path: timestamp, basis: UTC}
+altitude: {raw_path: altitude_msl_m, reference: MSL, unit: m}
+state_dictionary: {1: SCHEDULED, 2: ACTIVE, 3: COMPLETED}
+sentinel_values: [-999, 500.0]
+retry: {backoff_seconds: [1,2,4,8], buffer_seconds: 60, checkpoint: sequence}
+sharing_policy: {minimum_fields_only: true}
+fixtures: {raw: fixtures/profiles/DJI_MQTT_V1.raw.json, golden: fixtures/profiles/DJI_MQTT_V1.golden.json, errors: fixtures/profiles/DJI_MQTT_V1.errors.json, tolerance_m: 0.01}

@@ -1,0 +1,1 @@
+{"profile_id":"PARROT_EVENT_V1","cases":["duplicate","out_of_order","missing","delayed","invalid_lat_lon","sentinel","unknown_altitude_reference","unregistered_source","unsupported_schema_version","authentication_failed","http_429","http_5xx","timeout"]}

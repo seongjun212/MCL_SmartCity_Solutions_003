@@ -1,0 +1,20 @@
+version: "1.0"
+rules:
+  - id: Q-TIME-001
+    condition: observed_at_utc_missing_or_invalid
+    result: INVALID
+  - id: Q-ALT-001
+    condition: altitude_reference_unknown
+    result: WARNING
+  - id: Q-POS-001
+    condition: latitude_or_longitude_out_of_range
+    result: INVALID
+  - id: Q-ORDER-001
+    condition: duplicate_or_out_of_order_message
+    result: WARNING
+  - id: Q-ID-001
+    condition: unmapped_identity
+    result: QUARANTINED
+  - id: Q-STALE-001
+    condition: data_age_over_freshness_threshold
+    result: WARNING

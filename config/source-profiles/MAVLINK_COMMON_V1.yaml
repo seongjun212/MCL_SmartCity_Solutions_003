@@ -1,0 +1,14 @@
+profile_id: MAVLINK_COMMON_V1
+version: "1.0"
+source_type: gcs_gateway
+identity: {operator: op, aircraft: acid, operation: opid, mission: mid, zone: zone}
+transport: {protocol: MQTT, topic: mavlink/global_position_int, mode: publisher}
+authentication: {scheme: MTLS, secret_ref: "<MAVLINK_GATEWAY_SECRET_REF>"}
+field_mappings: [{raw_path: lat_e7, canonical_path: position.lat_deg, unit: degE7, transform: /1e7}, {raw_path: lon_e7, canonical_path: position.lon_deg, unit: degE7, transform: /1e7}, {raw_path: relative_alt_mm, canonical_path: position.altitude.value_m, unit: mm, transform: /1000}, {raw_path: vel_cm_s, canonical_path: motion.ground_speed_mps, unit: cm/s, transform: /100}, {raw_path: hdg_cdeg, canonical_path: motion.heading_deg, unit: cdeg, transform: /100}]
+timestamp: {raw_path: time_boot_ms, basis: DEVICE_CLOCK}
+altitude: {raw_path: relative_alt_mm, reference: RELATIVE, unit: mm}
+state_dictionary: {2: ACTIVE, 3: COMPLETED}
+sentinel_values: [2147483647]
+retry: {backoff_seconds: [1,2,4,8], buffer_seconds: 60, checkpoint: sequence}
+sharing_policy: {minimum_fields_only: true}
+fixtures: {raw: fixtures/profiles/MAVLINK_COMMON_V1.raw.json, golden: fixtures/profiles/MAVLINK_COMMON_V1.golden.json, errors: fixtures/profiles/MAVLINK_COMMON_V1.errors.json, tolerance_m: 0.01}

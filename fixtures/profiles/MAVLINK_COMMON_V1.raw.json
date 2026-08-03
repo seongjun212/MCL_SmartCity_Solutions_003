@@ -1,0 +1,1 @@
+{"profile_id":"MAVLINK_COMMON_V1","raw":{"msgid":"mav-1","time_boot_ms":1000,"op":"OP-B","acid":"MAV-01","opid":"OPN-MAV-01","mid":"facility_inspection","zone":"ZONE-B","lat_e7":351710000,"lon_e7":1289500000,"relative_alt_mm":65000,"vel_cm_s":720,"hdg_cdeg":9000,"base_mode":2}}

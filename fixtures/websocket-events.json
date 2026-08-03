@@ -1,0 +1,48 @@
+{
+  "schema": "websocket-events.schema.json",
+  "cases": [
+    {
+      "name": "normal",
+      "valid": true,
+      "data": {
+        "event_id": "WS-1",
+        "event_type": "telemetry.delta",
+        "zone_id": "ZONE-A",
+        "cursor": 2,
+        "snapshot_version": 2,
+        "observed_at": "2026-07-31T01:00:00Z",
+        "received_at": "2026-07-31T01:00:01Z",
+        "processed_at": "2026-07-31T01:00:01Z",
+        "published_at": "2026-07-31T01:00:01Z",
+        "payload": { "aircraft_id": "AC-1" }
+      }
+    },
+    {
+      "name": "boundary",
+      "valid": true,
+      "data": {
+        "event_id": "WS-2",
+        "event_type": "source_health.delta",
+        "zone_id": "Z",
+        "cursor": 0,
+        "snapshot_version": 0,
+        "observed_at": "2026-07-31T01:00:00Z",
+        "received_at": "2026-07-31T01:00:00Z",
+        "processed_at": "2026-07-31T01:00:00Z",
+        "published_at": "2026-07-31T01:00:00Z",
+        "payload": {}
+      }
+    },
+    {
+      "name": "error",
+      "valid": false,
+      "data": {
+        "event_id": "",
+        "event_type": "snapshot",
+        "zone_id": "",
+        "published_at": "bad",
+        "payload": null
+      }
+    }
+  ]
+}

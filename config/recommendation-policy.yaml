@@ -1,0 +1,25 @@
+version: "1.1"
+prototype_only: true
+notice: "PoC internal thresholds only; not a real flight safety or legal separation standard."
+thresholds:
+  horizontal_m: 80
+  vertical_m: 20
+  time_window_s: 30
+  normal_volume_buffer_m: 0
+  contingency_volume_buffer_m: 25
+  default_corridor_width_m: 30
+allowlist:
+  - DEPARTURE_DELAY
+  - ALTITUDE_ADJUSTMENT
+  - WAIT_AT_REGISTERED_SAFE_POINT
+  - REROUTE_REQUIRED
+denylist:
+  - ROUTE_GENERATION
+  - WAYPOINT_GENERATION
+  - AIRCRAFT_COMMAND
+  - FLIGHT_APPROVAL
+revalidation:
+  scope: ALL_ACTIVE_AND_SCHEDULED
+  require_snapshot: true
+  reject_new_conflict: true
+  temporary_application_only: true

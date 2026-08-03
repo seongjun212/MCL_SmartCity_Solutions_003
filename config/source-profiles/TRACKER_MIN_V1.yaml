@@ -1,0 +1,14 @@
+profile_id: TRACKER_MIN_V1
+version: "1.0"
+source_type: tracker
+identity: {operator: operator_id, aircraft: aircraft_id, operation: operation_id, mission: mission_id, zone: zone_id}
+transport: {protocol: MQTT, topics: [telemetry, heartbeat], mode: publisher}
+authentication: {scheme: API_KEY, secret_ref: "<TRACKER_MQTT_SECRET_REF>"}
+field_mappings: [{raw_path: lat, canonical_path: position.lat_deg, unit: deg}, {raw_path: lon, canonical_path: position.lon_deg, unit: deg}, {raw_path: altitude_m, canonical_path: position.altitude.value_m, unit: m}, {raw_path: accuracy_m, canonical_path: position.horizontal_accuracy_m, unit: m}]
+timestamp: {raw_path: gnss_time, basis: UTC}
+altitude: {raw_path: altitude_m, reference: UNKNOWN, unit: m}
+state_dictionary: {}
+sentinel_values: [-999, 9999]
+retry: {backoff_seconds: [1,2,4,8], buffer_seconds: 60, checkpoint: sequence}
+sharing_policy: {minimum_fields_only: true, operation_state_available: false}
+fixtures: {raw: fixtures/profiles/TRACKER_MIN_V1.raw.json, golden: fixtures/profiles/TRACKER_MIN_V1.golden.json, errors: fixtures/profiles/TRACKER_MIN_V1.errors.json, tolerance_m: 3.0}

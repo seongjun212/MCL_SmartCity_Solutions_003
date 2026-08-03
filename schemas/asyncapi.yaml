@@ -1,0 +1,50 @@
+asyncapi: 3.0.0
+info: { title: MCL Phase 1 MQTT Contract, version: 1.2.0-draft }
+channels:
+  mcl/v1/in/{operator}/{source}/telemetry:
+    address: mcl/v1/in/{operator}/{source}/telemetry
+    messages:
+      telemetry: { payload: { $ref: './canonical-telemetry-v1.2.schema.json' } }
+  mcl/v1/in/{operator}/{source}/status:
+    address: mcl/v1/in/{operator}/{source}/status
+    messages:
+      telemetryStatus: { payload: { $ref: './canonical-telemetry-v1.2.schema.json' } }
+  mcl/v1/in/{operator}/{source}/heartbeat:
+    address: mcl/v1/in/{operator}/{source}/heartbeat
+    messages:
+      heartbeat: { payload: { $ref: './canonical-telemetry-v1.2.schema.json' } }
+  mcl/v1/out/{operator}/events:
+    address: mcl/v1/out/{operator}/events
+    messages:
+      coordinationEvent: { payload: { $ref: './coordination-event.schema.json' } }
+  mcl/v1/out/{operator}/coordination:
+    address: mcl/v1/out/{operator}/coordination
+    messages:
+      coordinationEvent: { payload: { $ref: './coordination-event.schema.json' } }
+  mcl/v1/out/{operator}/coordination/ack:
+    address: mcl/v1/out/{operator}/coordination/ack
+    messages:
+      coordinationAck:
+        payload:
+          type: object
+          required: [message_id, request_id, ack]
+          properties:
+            message_id: { type: string }
+            request_id: { type: string }
+            ack: { type: boolean }
+  mcl/v1/in/{operator}/coordination-response:
+    address: mcl/v1/in/{operator}/coordination-response
+    messages:
+      coordinationResponse:
+        payload:
+          type: object
+          required: [message_id, request_id, decision]
+          properties:
+            message_id: { type: string }
+            request_id: { type: string }
+            decision: { enum: [REFLECT_PLANNED, REFLECT_UNAVAILABLE, SELF_REVISION_SUBMITTED] }
+operations:
+  receiveTelemetry: { action: receive, channel: { $ref: '#/channels/mcl~1v1~1in~1{operator}~1{source}~1telemetry' } }
+  sendOutboundEvent: { action: send, channel: { $ref: '#/channels/mcl~1v1~1out~1{operator}~1events' } }
+  sendCoordination: { action: send, channel: { $ref: '#/channels/mcl~1v1~1out~1{operator}~1coordination' } }
+  receiveCoordinationResponse: { action: receive, channel: { $ref: '#/channels/mcl~1v1~1in~1{operator}~1coordination-response' } }

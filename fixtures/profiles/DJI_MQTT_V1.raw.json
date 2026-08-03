@@ -1,0 +1,1 @@
+{"profile_id":"DJI_MQTT_V1","raw":{"message_id":"dji-1","timestamp":"2026-07-31T01:00:00Z","operator":"OP-A","aircraft":"DJI-01","operation":"OPN-DJI-01","mission":"delivery","zone":"ZONE-A","latitude":35.1796,"longitude":128.9382,"altitude_msl_m":80,"speed_mps":8,"state":2}}

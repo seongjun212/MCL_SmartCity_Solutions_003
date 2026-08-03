@@ -1,0 +1,157 @@
+openapi: 3.1.0
+info:
+  title: MCL Phase 1 Contract API
+  version: 1.3.0-draft
+  description: Phase 1 virtual-data REST Snapshot and browser WebSocket contract. Real aircraft control, production OIDC, and real operator integration are excluded.
+paths:
+  /health:
+    get:
+      summary: Read service health
+      responses:
+        '200': { description: Health status }
+  /zones:
+    get:
+      summary: List virtual zones
+      responses:
+        '200': { description: Zone list }
+  /zones/{zone_id}/snapshot:
+    get:
+      summary: Get initial or recovery snapshot
+      parameters:
+        - { name: zone_id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Snapshot containing zone boundary, map settings, operators, aircraft, missions, plan paths, latest_state, quality, freshness, and last normal observation time }
+        '404': { description: Zone not found }
+  /ingest/{source}:
+    post:
+      summary: Mock source ingestion only
+      description: Use source values such as telemetry, op-a, op-b, op-c, dji, mavlink, parrot, or tracker. Do not add duplicate /ingest/telemetry or operator-specific routes.
+      parameters:
+        - { name: source, in: path, required: true, schema: { type: string } }
+        - { name: x-mcl-role, in: header, required: false, schema: { type: string, enum: [admin, developer], default: developer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '202': { description: Accepted, quarantined, duplicate, or invalid ingest result }
+        '403': { description: Development role required }
+        '422': { description: Malformed source payload }
+  /aircraft/{aircraft_id}/track:
+    get:
+      summary: Read recent track
+      parameters:
+        - { name: aircraft_id, in: path, required: true, schema: { type: string } }
+        - { name: since, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: until, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 1000, default: 200 } }
+      responses:
+        '200': { description: Time-bounded track }
+  /sources/health:
+    get:
+      summary: Read source health
+      responses:
+        '200': { description: Source freshness and MQTT policy health }
+  /events:
+    get:
+      summary: Read quality and coordination event feed
+      parameters:
+        - { name: zone_id, in: query, required: false, schema: { type: string } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 1000, default: 200 } }
+      responses:
+        '200': { description: Event list }
+  /overlap-candidates:
+    get:
+      summary: Read prototype overlap evidence
+      parameters:
+        - { name: zone_id, in: query, required: false, schema: { type: string } }
+      responses:
+        '200': { description: Extensible candidate envelope, possibly empty }
+  /scenarios:
+    get:
+      summary: Read virtual scenario status
+      responses:
+        '200': { description: Scenario list }
+  /scenarios/{scenario_id}/start:
+    post:
+      summary: Start a virtual scenario
+      parameters:
+        - { name: scenario_id, in: path, required: true, schema: { type: string } }
+        - { name: x-mcl-role, in: header, required: false, schema: { type: string, enum: [admin, developer], default: developer } }
+      responses:
+        '200': { description: Started }
+  /scenarios/{scenario_id}/stop:
+    post:
+      summary: Stop a virtual scenario
+      parameters:
+        - { name: scenario_id, in: path, required: true, schema: { type: string } }
+        - { name: x-mcl-role, in: header, required: false, schema: { type: string, enum: [admin, developer], default: developer } }
+      responses:
+        '200': { description: Stopped }
+  /scenarios/{scenario_id}/reset:
+    post:
+      summary: Reset a virtual scenario
+      parameters:
+        - { name: scenario_id, in: path, required: true, schema: { type: string } }
+        - { name: x-mcl-role, in: header, required: false, schema: { type: string, enum: [admin, developer], default: developer } }
+      responses:
+        '200': { description: Reset }
+  /coordination-requests:
+    get: { summary: Read Mock coordination requests with event evidence, recommendation, response, revision, and final revalidation state, responses: { '200': { description: Request list } } }
+  /coordination-requests/{request_id}/audit:
+    get:
+      summary: Read immutable Mock coordination audit trail
+      parameters: [ { name: request_id, in: path, required: true, schema: { type: string } } ]
+      responses: { '200': { description: Audit records }, '404': { description: Request not found } }
+  /coordination-requests/{request_id}/revalidation:
+    get:
+      summary: Read prototype revalidation evidence
+      parameters:
+        - { name: request_id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Evidence list }
+  /coordination-requests/{request_id}/responses:
+    post:
+      summary: Mock operator response; REFLECT_PLANNED never resolves a request
+      parameters:
+        - { name: request_id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Updated request }
+  /flight-intents/{operation_id}/revisions:
+    post:
+      summary: Mock immutable revision receipt followed by complete active/scheduled snapshot revalidation
+      parameters:
+        - { name: operation_id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Submitted }
+  /flight-intents/{operation_id}/revalidate:
+    post:
+      summary: Prototype full-snapshot revalidation
+      parameters:
+        - { name: operation_id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Evidence result }
+  /admin/outbox:
+    get: { summary: Read DB outbox Mock delivery records, responses: { '200': { description: Outbox records } } }
+  /admin/outbox/{outbox_id}/dispatch:
+    post:
+      summary: Exercise ACK, timeout, 5xx, and retry delivery behavior in the Mock
+      parameters: [ { name: outbox_id, in: path, required: true, schema: { type: string } } ]
+      responses: { '200': { description: Delivery record }, '404': { description: Outbox record not found } }
+  /mock/operator/webhook:
+    post:
+      summary: Mock Webhook receiver for coordination_response and flight_intent_revision, idempotent by message_id
+      responses: { '200': { description: ACK envelope } }
+  /mock/mqtt/{operator_id}/coordination:
+    post:
+      summary: MQTT outbound loopback receiver Mock; payloads exclude flight-control commands and third-party routes
+      parameters: [ { name: operator_id, in: path, required: true, schema: { type: string } } ]
+      responses: { '200': { description: ACK envelope } }
+  /mock/operators/{operator_id}/flight-intents:
+    get:
+      summary: REST incremental FlightIntent revision Mock
+      parameters:
+        - { name: operator_id, in: path, required: true, schema: { type: string } }
+        - { name: cursor, in: query, required: false, schema: { type: integer, minimum: 0 } }
+      responses: { '200': { description: Revision delta page } }

@@ -1,0 +1,30 @@
+version: "1.0"
+mqtt:
+  protocol: MQTT-5.0
+  telemetry_qos: 0
+  telemetry_message_expiry_seconds: 3
+  heartbeat_qos: 1
+  heartbeat_seconds: 5
+  keepalive_seconds: 10
+  session_expiry_seconds: 60
+  reconnect_seconds: [1, 2, 4, 8]
+  publish_interval_seconds: 1
+  status_qos: 1
+  event_qos: 1
+  retain: false
+  topics:
+    telemetry: mcl/v1/in/{operator}/{source}/{device}/telemetry
+    status: mcl/v1/in/{operator}/{source}/{device}/status
+    heartbeat: mcl/v1/in/{operator}/{source}/{device}/heartbeat
+    events: mcl/v1/out/{operator}/events
+    coordination: mcl/v1/out/{operator}/coordination
+quality:
+  delayed_seconds: 5
+  offline_seconds: 15
+  max_speed_mps: 60
+  max_jump_m: 500
+  expired_telemetry_current_state: false
+browser:
+  snapshot_path: /zones/{id}/snapshot
+  websocket_path: /zones/{id}/stream
+  reconnect: snapshot_then_delta

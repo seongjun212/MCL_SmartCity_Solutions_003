@@ -1,0 +1,1 @@
+{"profile_id":"PARROT_EVENT_V1","raw":{"uuid":"parrot-1","seen_at":"2026-07-31T01:00:00Z","operatorId":"OP-C","aircraftId":"PARROT-01","operationId":"OPN-PARROT-01","missionId":"patrol","zoneId":"ZONE-C","geo":{"lat":35.188,"lng":128.925},"height_ft":200,"speed_kmh":36,"flightStatus":"flying"}}

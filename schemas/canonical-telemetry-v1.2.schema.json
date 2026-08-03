@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcl.example/schemas/canonical-telemetry-v1.2.schema.json",
+  "title": "MCL Canonical Telemetry v1.2",
+  "type": "object",
+  "required": ["envelope", "source", "identity", "position", "motion", "status", "energy", "quality", "vendor_extensions"],
+  "properties": {
+    "envelope": {"type":"object","required":["schema_version","message_id","event_type","observed_at_utc","received_at_utc"],"properties":{"schema_version":{"const":"1.2"},"message_id":{"type":"string","minLength":1},"event_type":{"enum":["telemetry.position","telemetry.status","telemetry.heartbeat"]},"observed_at_utc":{"type":"string","format":"date-time"},"received_at_utc":{"type":"string","format":"date-time"},"sequence":{"type":["integer","null"],"minimum":0},"correlation_id":{"type":["string","null"]}},"additionalProperties":false},
+    "source": {"type":"object","required":["source_type","profile","protocol","source_device_id","adapter_version"],"properties":{"source_type":{"enum":["operator_api","gcs_gateway","tracker","simulator"]},"vendor":{"type":["string","null"]},"profile":{"type":"string","minLength":1},"protocol":{"type":"string","minLength":1},"source_device_id":{"type":"string","minLength":1},"adapter_version":{"type":"string","minLength":1}},"additionalProperties":false},
+    "identity": {"type":"object","required":["operator_id","aircraft_id","operation_id","mission_id","zone_id"],"properties":{"operator_id":{"type":"string","minLength":1},"aircraft_id":{"type":"string","minLength":1},"operation_id":{"type":"string","minLength":1},"mission_id":{"type":["string","null"]},"zone_id":{"type":["string","null"]}},"additionalProperties":false},
+    "position": {"type":"object","required":["lat_deg","lon_deg","altitude","horizontal_accuracy_m","vertical_accuracy_m"],"properties":{"lat_deg":{"type":["number","null"],"minimum":-90,"maximum":90},"lon_deg":{"type":["number","null"],"minimum":-180,"maximum":180},"altitude":{"type":"object","required":["value_m","reference"],"properties":{"value_m":{"type":["number","null"]},"reference":{"enum":["MSL","ELLIPSOID","AGL","HOME","RELATIVE","UNKNOWN",null]}},"additionalProperties":false},"horizontal_accuracy_m":{"type":["number","null"],"minimum":0},"vertical_accuracy_m":{"type":["number","null"],"minimum":0}},"additionalProperties":false},
+    "motion": {"type":"object","required":["ground_speed_mps","vertical_speed_mps","heading_deg"],"properties":{"ground_speed_mps":{"type":["number","null"],"minimum":0},"vertical_speed_mps":{"type":["number","null"]},"heading_deg":{"type":["number","null"],"minimum":0,"maximum":360}},"additionalProperties":false},
+    "status": {"type":"object","required":["operation_state","raw_state","connection_state"],"properties":{"operation_state":{"type":["string","null"]},"raw_state":{"type":["string","null"]},"connection_state":{"enum":["ONLINE","OFFLINE","DEGRADED","UNKNOWN",null]}},"additionalProperties":false},
+    "energy": {"type":"object","required":["remaining_pct"],"properties":{"remaining_pct":{"type":["number","null"],"minimum":0,"maximum":100}},"additionalProperties":false},
+    "quality": {"type":"object","required":["validity","time_basis","warnings","transforms"],"properties":{"validity":{"enum":["VALID","WARNING","INVALID","QUARANTINED"]},"time_basis":{"enum":["SOURCE_UTC","GATEWAY_SYNCED_UTC","RECEIVED_UTC","UNKNOWN",null]},"warnings":{"type":"array","items":{"type":"string"}},"transforms":{"type":"array","items":{"type":"string"}}},"additionalProperties":false},
+    "vendor_extensions": {"type":"object","additionalProperties":true}
+  },"additionalProperties":false
+}
